@@ -5,6 +5,7 @@ Edit `resume.tex` and run `make` with Tectonic installed. The PDF is written to
 
 ## Download from GitHub
 
-Each push to `main` builds the PDF. Open the latest successful
-[Build résumé PDF run](https://github.com/patrickk1998/resume/actions/workflows/resume.yml)
-and select `resume.pdf` under **Artifacts**. Sign in to GitHub to download it.
+[Download the latest résumé PDF](https://github.com/patrickk1998/resume/releases/latest/download/resume.pdf)
+
+The workflow builds on pushes to `main` and publishes each successful current
+build as a GitHub Release. The download link stays the same as releases change.

@@ -4,8 +4,12 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: resume-release
+  queue: max
+
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -39,3 +43,28 @@ jobs:
           path: build/resume.pdf
           archive: false
           if-no-files-found: error
+
+
+      - name: Publish the latest PDF
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          current_main=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$GITHUB_SHA" != "$current_main" ]]; then
+            echo "Skipping release because main has moved."
+            exit 0
+          fi
+
+          tag="resume-$GITHUB_SHA"
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [[ "$draft" == true ]]; then
+              gh release upload "$tag" build/resume.pdf --clobber
+              gh release edit "$tag" --draft=false --latest
+            fi
+          else
+            gh release create "$tag" build/resume.pdf \
+              --target "$GITHUB_SHA" --latest --title "Résumé PDF" \
+              --notes "Built from commit $GITHUB_SHA."
+          fi
